@@ -299,6 +299,10 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                     if(null!=commonJson){
                         ThreadUtils.runOnUiThread(() ->
                         {
+                            // 只有编辑框可见（处于编辑模式）时才展示候选列表
+                            if (clearEdittext == null || clearEdittext.getVisibility() != View.VISIBLE) {
+                                return;
+                            }
                             waitList.setVisibility(View.VISIBLE);
                             adapter = new WaitListAdapter(commonJson);
                             waitList.setAdapter(adapter);
@@ -324,7 +328,9 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
             //do you  work
             flush_flag = false;
             flush.setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.ic_close24));
+            isSelectingItem = true;
             clearEdittext.setText(url2);
+            isSelectingItem = false;
             currentUrl = clearEdittext.getText().toString();
         }
 
@@ -334,7 +340,9 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
             Log.e("", "完成了" + url);
             flush.setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.ic_flush242));
             flush_flag = true;
+            isSelectingItem = true;
             clearEdittext.setText(url);
+            isSelectingItem = false;
             currentUrl = clearEdittext.getText().toString();
         }
     };
