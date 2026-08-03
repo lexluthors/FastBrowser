@@ -1,0 +1,10 @@
+Script: '安装apk'.
+Total errors: 1.
+
+[2026-08-03 12:27:33]
+ > Input file: /home/lex/StudioProjects/FastBrowser2/app/release/app-release.apk
+ > Error: Failed to install: app-release.apk
+ > Standard output:
+adb: failed to install /home/lex/StudioProjects/FastBrowser2/app/release/app-release.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.apecoder.fast signatures do not match newer version; ignoring!]
+Performing Streamed Install
+
