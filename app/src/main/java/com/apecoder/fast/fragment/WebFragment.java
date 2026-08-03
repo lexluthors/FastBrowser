@@ -4,13 +4,13 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.design.widget.Snackbar;
-import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.StaggeredGridLayoutManager;
-import android.support.v7.widget.Toolbar;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.fragment.app.Fragment;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.StaggeredGridLayoutManager;
+import androidx.appcompat.widget.Toolbar;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -40,7 +40,8 @@ import com.apecoder.fast.util.OtherUtils;
 import com.apecoder.fast.util.ThreadUtils;
 import com.apecoder.fast.widget.ClearEditText;
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
+import com.chad.library.adapter.base.listener.OnItemClickListener;
+import com.chad.library.adapter.base.viewholder.BaseViewHolder;
 import com.github.ikidou.fragmentBackHandler.BackHandlerHelper;
 import com.github.ikidou.fragmentBackHandler.FragmentBackHandler;
 import com.google.gson.Gson;
@@ -58,10 +59,6 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import okhttp3.Callback;
 import okhttp3.FormBody;
 import okhttp3.OkHttpClient;
@@ -74,18 +71,12 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
     private static final String ARG_PARAM1 = "url";
     private static final String ARG_PARAM2 = "param2";
     public static final String ARG_PARAM3 = "flag";
-    @BindView(R.id.clear_edittext)
+
     ClearEditText clearEdittext;
-    @BindView(R.id.toolbar)
     Toolbar toolbar;
-    Unbinder unbinder;
-    @BindView(R.id.container)
     LinearLayout container;
-    @BindView(R.id.title_text)
     TextView titleText;
-    @BindView(R.id.flush)
     ImageView flush;
-    @BindView(R.id.waitList)
     RecyclerView waitList;
 
     // TODO: Rename and change types of parameters
@@ -99,6 +90,7 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
     String currentUrl = "";
     Bitmap icon;
     WaitListAdapter adapter;
+    boolean isSelectingItem = false; // 标志位：正在选中候选项时不触发搜索
 
     public WebFragment() {
         // Required empty public constructor
@@ -130,7 +122,19 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.content_main2, container2, false);
-        unbinder = ButterKnife.bind(this, view);
+
+        // findViewById
+        clearEdittext = view.findViewById(R.id.clear_edittext);
+        toolbar = view.findViewById(R.id.toolbar);
+        container = view.findViewById(R.id.container);
+        titleText = view.findViewById(R.id.title_text);
+        flush = view.findViewById(R.id.flush);
+        waitList = view.findViewById(R.id.waitList);
+
+        // 设置点击事件
+        titleText.setOnClickListener(this::onViewClicked);
+        flush.setOnClickListener(this::onViewClicked);
+
         EventBus.getDefault().register(this);
         initData();
 
@@ -194,6 +198,7 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
         Log.e("是网址>>>>", currentUrl);
 
         ImeUtil.hideSoftKeyboard(titleText);
+        waitList.setVisibility(View.GONE);
         clearEdittext.setVisibility(View.GONE);
         titleText.setVisibility(View.VISIBLE);
         mPreAgentWeb.go(currentUrl);
@@ -227,7 +232,9 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 Log.e("我草拟吗", s.toString());
-                getWaitList(s.toString());
+                if (!isSelectingItem) {
+                    getWaitList(s.toString());
+                }
             }
 
             @Override
@@ -295,10 +302,12 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                             waitList.setVisibility(View.VISIBLE);
                             adapter = new WaitListAdapter(commonJson);
                             waitList.setAdapter(adapter);
-                            adapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
+                            adapter.setOnItemClickListener(new OnItemClickListener() {
                                 @Override
                                 public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
+                                    isSelectingItem = true;
                                     clearEdittext.setText(commonJson.get(position));
+                                    isSelectingItem = false;
                                     goLoadWeb();
                                 }
                             });
@@ -406,7 +415,6 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
         if (mAgentWeb != null) {
             mAgentWeb.getWebLifeCycle().onDestroy();
         }
@@ -423,10 +431,10 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
 
     boolean flush_flag = true;//是否正在显示刷新按钮
 
-    @OnClick({R.id.title_text, R.id.flush})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.title_text:
+                waitList.setVisibility(View.GONE);
                 titleText.setVisibility(View.GONE);
                 clearEdittext.setVisibility(View.VISIBLE);
                 clearEdittext.requestFocus();
@@ -467,6 +475,7 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                     //后退
                     if (webView.canGoBack()) {
                         webView.goBack();
+                        waitList.setVisibility(View.GONE);
                         titleText.setVisibility(View.VISIBLE);
                         clearEdittext.setVisibility(View.GONE);
                         clearEdittext.clearFocus();
@@ -475,6 +484,7 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                 case 2:
                     if (webView.canGoForward()) {
                         webView.goForward();
+                        waitList.setVisibility(View.GONE);
                         titleText.setVisibility(View.VISIBLE);
                         clearEdittext.setVisibility(View.GONE);
                         clearEdittext.clearFocus();
@@ -485,6 +495,7 @@ public class WebFragment extends Fragment implements FragmentBackHandler {
                 case 4:
                     //主页
                     webView.setVisibility(View.GONE);
+                    waitList.setVisibility(View.GONE);
                     titleText.setVisibility(View.GONE);
                     clearEdittext.setVisibility(View.VISIBLE);
                     clearEdittext.requestFocus();

@@ -13,6 +13,9 @@
         <item name="colorPrimary">@color/colorPrimary_theme</item>
         <item name="colorPrimaryDark">@color/colorPrimary_theme</item>
         <item name="colorAccent">@color/colorAccent_theme</item>
+        <!-- 全面屏适配：只让导航栏透明 -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowTranslucentNavigation">true</item>
     </style>
     <style name="FloatingActionButton_style" parent="Theme.AppCompat.Light.NoActionBar">
         <!-- Customize your theme here. -->

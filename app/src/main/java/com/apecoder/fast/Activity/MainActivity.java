@@ -7,11 +7,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.StaggeredGridLayoutManager;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
@@ -29,7 +29,7 @@ import com.apecoder.fast.fragment.WebFragment;
 import com.apecoder.fast.util.OtherUtils;
 import com.apecoder.fast.widget.DiyDialog;
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
+import com.chad.library.adapter.base.viewholder.BaseViewHolder;
 import com.github.ikidou.fragmentBackHandler.BackHandlerHelper;
 import com.tbruyelle.rxpermissions2.Permission;
 import com.tbruyelle.rxpermissions2.RxPermissions;
@@ -41,31 +41,19 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import io.reactivex.functions.Consumer;
 
 import static com.apecoder.fast.fragment.WebFragment.ARG_PARAM3;
 
 public class MainActivity extends AppCompatActivity {
-    @BindView(R.id.container)
     FrameLayout container;
-    @BindView(R.id.houtui)
     ImageView houtui;
-    @BindView(R.id.qianjin)
     ImageView qianjin;
-    @BindView(R.id.setting)
     ImageView setting;
-    @BindView(R.id.home)
     ImageView home;
-    @BindView(R.id.add)
     LinearLayout add;
-    @BindView(R.id.layout)
     LinearLayout layout;
-    @BindView(R.id.activity_main)
     LinearLayout activityMain;
-    @BindView(R.id.fragmentNum)
     TextView fragmentNum;
 
     //	@BindView(R.id.clear_edittext)
@@ -82,7 +70,25 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        ButterKnife.bind(this);
+
+        // findViewById
+        container = findViewById(R.id.container);
+        houtui = findViewById(R.id.houtui);
+        qianjin = findViewById(R.id.qianjin);
+        setting = findViewById(R.id.setting);
+        home = findViewById(R.id.home);
+        add = findViewById(R.id.add);
+        layout = findViewById(R.id.layout);
+        activityMain = findViewById(R.id.activity_main);
+        fragmentNum = findViewById(R.id.fragmentNum);
+
+        // 设置点击事件
+        houtui.setOnClickListener(v -> EventBus.getDefault().post(new TabEvent(1, currentFlag)));
+        qianjin.setOnClickListener(v -> EventBus.getDefault().post(new TabEvent(2, currentFlag)));
+        setting.setOnClickListener(v -> EventBus.getDefault().post(new TabEvent(3, currentFlag)));
+        home.setOnClickListener(v -> EventBus.getDefault().post(new TabEvent(4, currentFlag)));
+        add.setOnClickListener(v -> showDialog());
+
         EventBus.getDefault().register(this);
 
         getDataFromBrowser(getIntent());
@@ -116,27 +122,6 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                 });
-    }
-
-    @OnClick({R.id.houtui, R.id.qianjin, R.id.setting, R.id.home, R.id.add})
-    public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.houtui:
-                EventBus.getDefault().post(new TabEvent(1, currentFlag));
-                break;
-            case R.id.qianjin:
-                EventBus.getDefault().post(new TabEvent(2, currentFlag));
-                break;
-            case R.id.setting:
-                EventBus.getDefault().post(new TabEvent(3, currentFlag));
-                break;
-            case R.id.home:
-                EventBus.getDefault().post(new TabEvent(4, currentFlag));
-                break;
-            case R.id.add:
-                showDialog();
-                break;
-        }
     }
 
     @Override

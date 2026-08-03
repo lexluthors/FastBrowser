@@ -3,7 +3,7 @@
               android:layout_width="match_parent"
               android:orientation="vertical"
               android:layout_height="match_parent">
-    <android.support.v7.widget.Toolbar
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         style="@style/MyToolbar"
         android:layout_width="match_parent"
@@ -34,8 +34,8 @@
                 />
         </LinearLayout>
 
-    </android.support.v7.widget.Toolbar>
-    <android.support.v7.widget.RecyclerView
+    </androidx.appcompat.widget.Toolbar>
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/waitList"
         android:visibility="gone"
         android:layout_width="match_parent"

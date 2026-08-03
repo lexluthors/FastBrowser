@@ -5,7 +5,7 @@
               android:orientation="vertical"
               android:id="@+id/container"
               android:layout_height="match_parent">
-    <android.support.v7.widget.Toolbar
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         style="@style/MyToolbar"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
@@ -70,8 +70,8 @@
                 android:layout_height="wrap_content"/>
         </LinearLayout>
 
-    </android.support.v7.widget.Toolbar>
-    <android.support.v7.widget.RecyclerView
+    </androidx.appcompat.widget.Toolbar>
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/waitList"
         android:visibility="gone"
         android:layout_width="match_parent"

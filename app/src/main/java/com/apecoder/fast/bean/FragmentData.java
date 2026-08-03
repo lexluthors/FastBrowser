@@ -1,7 +1,7 @@
 package com.apecoder.fast.bean;
 
 import android.graphics.Bitmap;
-import android.support.v4.app.Fragment;
+import androidx.fragment.app.Fragment;
 
 /**
  * Description:

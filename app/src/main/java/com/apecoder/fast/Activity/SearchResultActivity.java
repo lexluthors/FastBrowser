@@ -4,10 +4,10 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.support.design.widget.FloatingActionButton;
-import android.support.design.widget.Snackbar;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.Toolbar;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -26,15 +26,10 @@ import com.apecoder.fast.util.AppValidationMgr;
 import com.apecoder.fast.util.OtherUtils;
 import com.just.agentweb.AgentWeb;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-
 public class SearchResultActivity extends AppCompatActivity
 {
 
-	@BindView(R.id.toolbar)
     Toolbar toolbar;
-	@BindView(R.id.activity_search_result)
     LinearLayout activitySearchResult;
 
     AgentWeb mAgentWeb;
@@ -45,7 +40,10 @@ public class SearchResultActivity extends AppCompatActivity
 	{
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_search_result);
-		 ButterKnife.bind(this);
+
+		toolbar = findViewById(R.id.toolbar);
+		activitySearchResult = findViewById(R.id.activity_search_result);
+
         setSupportActionBar(toolbar);
         toolbar.setNavigationIcon(R.drawable.ic_webview_finish);
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
