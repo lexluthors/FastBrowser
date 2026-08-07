@@ -65,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
     Bitmap bitmap;
     FragmentTransaction transaction;
     String currentFlag = "";
+    boolean isFirstLaunch = true;  // 标记是否首次启动（区分首次 onCreate 和从后台恢复）
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,21 +92,44 @@ public class MainActivity extends AppCompatActivity {
 
         EventBus.getDefault().register(this);
 
-        getDataFromBrowser(getIntent());
-        transaction = getSupportFragmentManager().beginTransaction();
-        WebFragment webFragment = WebFragment.newInstance("", "");
-        currentFlag = webFragment.getArguments().getString(ARG_PARAM3);
-        transaction.add(R.id.container, webFragment);
-        transaction.commitAllowingStateLoss();
-
-
-        FragmentData fragmentData = new FragmentData();
-        fragmentData.setTitle("主页");
-        fragmentData.setFragment(webFragment);
-
+        // 先初始化 bitmap（getDataFromBrowser 内部会用到）
         bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.icon_fast);
-        fragmentData.setIcon(bitmap);
-        fragmentDataList.add(fragmentData);
+
+        // 处理外部 URL 意图（可能已添加 tab）
+        getDataFromBrowser(getIntent());
+
+        // 仅在首次启动且没有 tab 时才创建默认 tab
+        // savedInstanceState != null 表示 Activity 重建，FragmentManager 已恢复 Fragment
+        if (savedInstanceState == null && fragmentDataList.isEmpty()) {
+            transaction = getSupportFragmentManager().beginTransaction();
+            WebFragment webFragment = WebFragment.newInstance("", "");
+            currentFlag = webFragment.getArguments().getString(ARG_PARAM3);
+            transaction.add(R.id.container, webFragment);
+            transaction.commitAllowingStateLoss();
+
+            FragmentData fragmentData = new FragmentData();
+            fragmentData.setTitle("主页");
+            fragmentData.setFragment(webFragment);
+            fragmentData.setIcon(bitmap);
+            fragmentDataList.add(fragmentData);
+        } else if (savedInstanceState != null) {
+            // Activity 重建：从已恢复的 Fragment 重建 fragmentDataList
+            List<Fragment> fragments = getSupportFragmentManager().getFragments();
+            for (Fragment fragment : fragments) {
+                if (fragment instanceof WebFragment) {
+                    FragmentData fragmentData = new FragmentData();
+                    fragmentData.setTitle("主页");  // title 会由 EventBus 更新
+                    fragmentData.setFragment(fragment);
+                    fragmentData.setIcon(bitmap);
+                    fragmentDataList.add(fragmentData);
+                }
+            }
+            if (!fragmentDataList.isEmpty()) {
+                Fragment lastFragment = fragmentDataList.get(fragmentDataList.size() - 1).getFragment();
+                currentFlag = lastFragment.getArguments().getString(ARG_PARAM3);
+            }
+            fragmentNum.setText(String.valueOf(fragmentDataList.size()));
+        }
 
         RxPermissions rxPermissions = new RxPermissions(this);
         rxPermissions.requestEach(Manifest.permission.READ_EXTERNAL_STORAGE,
@@ -122,6 +146,39 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                 });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!isFirstLaunch) {
+            // 从后台回来，创建新 Tab 并拉起输入法
+            createNewTab();
+        }
+        isFirstLaunch = false;
+    }
+
+    /**
+     * 创建新的 Tab 页（与点击加号功能一致）
+     * 新 WebFragment 的 onResume() 会自动弹出输入法
+     */
+    private void createNewTab() {
+        transaction = getSupportFragmentManager().beginTransaction();
+        hideFragment();
+        FragmentData fragmentData = new FragmentData();
+        WebFragment webFragment = WebFragment.newInstance("", "");
+        fragmentData.setTitle("主页");
+        fragmentData.setFragment(webFragment);
+        fragmentData.setIcon(bitmap);
+        fragmentDataList.add(fragmentData);
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+        transaction.add(R.id.container, webFragment);
+        transaction.show(webFragment);
+        transaction.commitAllowingStateLoss();
+        fragmentNum.setText(String.valueOf(fragmentDataList.size()));
+        currentFlag = webFragment.getArguments().getString(ARG_PARAM3);
     }
 
     @Override

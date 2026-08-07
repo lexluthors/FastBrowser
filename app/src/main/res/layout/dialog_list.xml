@@ -17,8 +17,10 @@
         android:id="@+id/add_fragment"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingTop="15dp"
+        android:paddingBottom="30dp"
         android:layout_width="match_parent"
-        android:layout_height="50dp">
+        android:layout_height="wrap_content">
         <ImageView
             android:src="@drawable/ic_add24"
             android:layout_width="wrap_content"
